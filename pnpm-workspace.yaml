@@ -1,0 +1,10 @@
+packages:
+  - backend
+  - frontend
+
+# Packages allowed to run install scripts (pnpm blocks them by default)
+allowBuilds:
+  "@prisma/engines": true
+  esbuild: true
+  prisma: true
+  vue-demi: false # Vue 2/3 shim, not needed on Vue 3

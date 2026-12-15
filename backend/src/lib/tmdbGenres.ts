@@ -20,4 +20,5 @@ const TMDB_GENRES: Record<number, string> = {
   37: "Western",
 };
 
-export const tmdbGenreMap = (ids) => ids.map((id) => TMDB_GENRES[id].toLowerCase())
+export const tmdbGenreMap = (ids: number[]): string[] =>
+  ids.map((id) => TMDB_GENRES[id].toLowerCase());
