@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+backend/src/generated/
+backend/prisma/migrations/
+frontend/auto-imports.d.ts
+frontend/components.d.ts
