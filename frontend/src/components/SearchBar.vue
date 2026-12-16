@@ -1,9 +1,15 @@
 <template>
-  <div class="sticky top-0 z-40 flex items-center gap-2 p-2 bg-default font-mono">
-    <UBadge icon="i-lucide-rocket" size="md" color="primary" variant="solid"></UBadge>
+  <div
+    class="sticky top-0 z-40 flex items-center gap-2 p-2 bg-default font-mono"
+  >
+    <UBadge
+      icon="i-lucide-rocket"
+      size="md"
+      color="primary"
+      variant="solid"
+    ></UBadge>
 
     <UInput v-model="store.searchString" placeholder="Search..." class="flex-1">
-
     </UInput>
 
     <UPopover :content="{ align: 'end' }">
@@ -31,24 +37,15 @@
             <p class="text-xs text-muted mb-1">jump to year</p>
             <FilterPill :options="['newest', 'oldest', 'rating']" />
           </div>
-
         </div>
-
-
-
       </template>
-
     </UPopover>
-
   </div>
 </template>
 <script setup lang="ts">
-
-
 import { useMediaStore } from "../store/pinia.ts";
 import FilterPill from "./FilterPill.vue";
-const store = useMediaStore()
-
+const store = useMediaStore();
 
 /**
  * TODO

@@ -19,9 +19,9 @@ const app = new Hono()
     );
 
     if (!res.ok) {
-        const status = res.status === 404 ? 400 : 502;
-        return c.json({ message: "Manga not found on MANGADEX" }, status);
-      }
+      const status = res.status === 404 ? 400 : 502;
+      return c.json({ message: "Manga not found on MANGADEX" }, status);
+    }
 
     const data = await res.json();
     return c.json(data.data);

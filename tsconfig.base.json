@@ -1,0 +1,13 @@
+{
+  // Shared strictness for every project in the workspace.
+  // Each project extends this and adds only its environment settings (module system, DOM/Node types).
+  "compilerOptions": {
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true
+  }
+}

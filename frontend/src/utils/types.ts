@@ -25,6 +25,13 @@ type MediaType = "film" | "manga" | "book";
 
 export type filterTag = "All" | "film" | "book";
 
+/** Raw response from GET /stats. Dates are ISO strings, missing when there are no entries. */
+export type statsResponse = {
+  firstCreated?: string;
+  lastCreated?: string;
+  totalEntries: number;
+};
+
 export type apiStats = {
   firstCreated: number;
   lastCreated: string;

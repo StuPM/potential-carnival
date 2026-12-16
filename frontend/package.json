@@ -1,15 +1,15 @@
 {
-  "name": "FRONTEND",
+  "name": "frontend",
   "type": "module",
   "private": true,
   "version": "0.1.0",
   "engines": {
     "node": "24"
   },
-  "packageManager": "pnpm@10.34.5",
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc -b && vite build",
+    "typecheck": "vue-tsc -b",
     "preview": "vite preview"
   },
   "dependencies": {
