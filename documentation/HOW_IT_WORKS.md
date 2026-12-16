@@ -106,41 +106,31 @@ The frontend only sees variables starting with `VITE_`, and Vite bakes them into
 
 ## 4. Databases
 
-There are three separate databases. They never share data:
+There are two hosted Prisma Postgres databases. They never share data:
 
-| Environment    | Database                                                    | Used by                                |
-| -------------- | ----------------------------------------------------------- | -------------------------------------- |
-| **Local**      | `pnpm db:dev` (Prisma Postgres on your machine, port 51214) | You, while developing                  |
-| **Preview**    | A separate hosted Prisma Postgres                           | Vercel preview deployments (branches)  |
-| **Production** | The live hosted Prisma Postgres                             | The real site                          |
-| _CI_           | A throwaway Postgres container                              | GitHub Actions; deleted after each run |
+| Database        | Used by                                                       | `DATABASE_URL` set in                            |
+| --------------- | ------------------------------------------------------------- | ------------------------------------------------ |
+| **Development** | Your machine while developing, and Vercel preview deployments | `backend/.env`, and Vercel's **Preview** env var |
+| **Live**        | The production site only                                      | Vercel's **Production** env var only             |
 
-Which one the backend uses depends only on `DATABASE_URL`.
+Which one the backend uses depends only on `DATABASE_URL`. There's nothing to start or run on your machine: as long as `backend/.env` holds the development URL, `pnpm dev` and `pnpm test` talk to the development database over the internet.
 
-### The local database
+Because your machine and preview deployments share the development database, anything you do to it (seeding, resetting, a new migration) shows up in previews too. That's usually what you want: a branch with a new migration gets a preview that already has the new tables.
 
-`pnpm db:dev` runs `prisma dev`, which starts a real Postgres on your machine without Docker. Leave it running in its own terminal. Data persists between restarts.
-
-First-time setup:
-
-```sh
-pnpm db:dev                        # terminal 1: leave running
-pnpm --filter backend db:deploy    # terminal 2: create the tables
-pnpm --filter backend db:seed      # load sample films
-```
-
-To start again from empty: `pnpm --filter backend db:reset` (local only; it deletes everything).
+CI uses neither. GitHub Actions starts its own temporary Postgres for each run, applies the migrations and seed, runs the tests, and throws it away. There's nothing to manage, and tests can never change real data.
 
 ### How schema changes flow
 
 ```
-schema.prisma ──migrate dev──▶ migrations/<timestamp>_name/migration.sql ──git──▶ migrate deploy ──▶ preview / production
-     (you edit)        (local DB only)        (committed, reviewed)                  (never resets data)
+schema.prisma ──migrate dev──▶ migrations/<timestamp>_name/migration.sql ──git──▶ migrate deploy ──▶ live
+   (you edit)   (development DB)        (committed, reviewed)                    (never resets data)
 ```
 
-- **`migrate dev`** compares your schema with the local database, writes a new SQL migration file, and applies it locally. Local only.
+- **`migrate dev`** compares your schema with the development database, writes a new SQL migration file, and applies it there. Development only.
 - **The migration files** are the source of truth. They're committed and reviewed like code.
-- **`migrate deploy`** applies any migration files the target database hasn't run yet. It's the only command that should touch preview or production.
+- **`migrate deploy`** applies any migration files the target database hasn't run yet. It's the only command that should ever touch the live database.
+
+`pnpm --filter backend db:reset` wipes the development database and rebuilds it from the migrations. It deletes all development data (previews included), so run `db:seed` afterwards.
 
 Full steps: [backend/documentation/SCHEMA_CHANGE.md](../backend/documentation/SCHEMA_CHANGE.md).
 
@@ -160,7 +150,7 @@ Backend tests use Vitest, and there are two kinds:
 - **Unit tests** (`lib.test.ts`) test plain functions. They need nothing else.
 - **Integration tests** (`films.test.ts`) call the real Hono app with `testClient`, which hits a real database. They expect the seed data to be there (for example The Matrix, `film-603`).
 
-So `pnpm test` needs the local database running and seeded. `pnpm --filter backend dev:test` runs Vitest in watch mode.
+On your machine, `pnpm test` runs against the development database, so it needs the seed data there (`pnpm --filter backend db:seed` if it's missing). In CI they run against the temporary database instead. `pnpm --filter backend dev:test` runs Vitest in watch mode.
 
 ## 6. CI (GitHub Actions)
 
@@ -170,7 +160,7 @@ So `pnpm test` needs the local database running and seeded. `pnpm --filter backe
 2. `pnpm format:check`: is everything formatted?
 3. `pnpm lint`: any ESLint errors?
 4. `pnpm typecheck`: any type errors in either project?
-5. Start a throwaway Postgres, run `migrate deploy` and the seed
+5. Start a temporary Postgres, run `migrate deploy` and the seed (this also proves the migrations work on an empty database)
 6. `pnpm test`
 7. Build the frontend
 
@@ -193,21 +183,20 @@ What happens when you push:
 4. It runs that project's `build` script. A type error now fails the deployment, so broken code can't go live.
 5. It deploys only what the project needs. For the backend, Vercel traces imports from `src/index.ts` and bundles just those files, so frontend packages never end up in the functions.
 
-Pushes to `main` go to production. Every other branch gets a preview URL, which uses the Preview environment variables (and so the preview database).
+Pushes to `main` go to production and use the live database. Every other branch gets a preview URL, which uses the Preview environment variables and so the development database.
 
-**Database migrations aren't run automatically on deploy yet.** When a release includes a new migration, run `migrate deploy` against that environment's database before the new code goes live. See step 7 of [SCHEMA_CHANGE.md](../backend/documentation/SCHEMA_CHANGE.md#7-apply-to-preview-then-production).
+**Migrations aren't run automatically on deploy yet.** The development database already has them (`migrate dev` applied them). When a release includes a new migration, run `migrate deploy` against the live database before the new code goes live. See step 7 of [SCHEMA_CHANGE.md](../backend/documentation/SCHEMA_CHANGE.md#7-apply-to-the-live-database).
 
 ## 8. A typical change, start to finish
 
 ```sh
 git switch -c feature/add-books     # 1. branch
-pnpm db:dev                         # 2. local database (own terminal)
-pnpm dev                            # 3. backend + frontend dev servers
+pnpm dev                            # 2. backend + frontend dev servers (development DB)
 # … edit code; VS Code formats and lint-fixes on save …
-pnpm check                          # 4. format check + lint + typecheck
-pnpm test                           # 5. tests against local DB
-git commit -am "Add books"          # 6. commit
-git push                            # 7. CI runs; Vercel builds a preview
+pnpm check                          # 3. format check + lint + typecheck
+pnpm test                           # 4. tests against the development DB
+git commit -am "Add books"          # 5. commit
+git push                            # 6. CI runs; Vercel builds a preview
 # open a pull request → CI green → merge to main → production deploy
 ```
 
@@ -216,7 +205,7 @@ git push                            # 7. CI runs; Vercel builds a preview
 | Symptom                                         | Likely cause and fix                                                                |
 | ----------------------------------------------- | ----------------------------------------------------------------------------------- |
 | `Invalid enviornment: DATABASE_URL must be…`    | `backend/.env` missing or empty: copy `.env.example`                                |
-| Tests fail with connection errors               | Local database not running: `pnpm db:dev`                                           |
+| Tests fail with connection errors               | `DATABASE_URL` in `backend/.env` is wrong, or you're offline                        |
 | Tests fail with 404 or missing records          | Database not seeded: `pnpm --filter backend db:seed`                                |
 | TypeScript says a Prisma field doesn't exist    | Client out of date: `pnpm --filter backend db:generate`                             |
 | Prettier flags every file                       | CRLF line endings; check `.gitattributes` is present, then re-checkout the files    |

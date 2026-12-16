@@ -16,9 +16,7 @@ Requires Node 24 (see `.nvmrc`) and pnpm (the version is pinned in `package.json
 ```sh
 pnpm install                       # installs both projects from the root
 cp backend/.env.example backend/.env
-pnpm db:dev                        # starts a local Prisma Postgres (leave running)
-pnpm --filter backend db:deploy    # apply migrations to the local database
-pnpm --filter backend db:seed      # load sample data
+# fill in backend/.env with the DEVELOPMENT database URL and API tokens
 pnpm dev                           # runs backend and frontend together
 ```
 
@@ -32,7 +30,7 @@ Run everything from the repo root. Each command covers both projects, so you nev
 | `pnpm lint`      | ESLint across the whole repo (`pnpm lint:fix` to auto-fix)     |
 | `pnpm format`    | Prettier across the whole repo (`pnpm format:check` to verify) |
 | `pnpm typecheck` | `tsc` for the backend, `vue-tsc` for the frontend              |
-| `pnpm test`      | Backend tests (needs the local database running and seeded)    |
+| `pnpm test`      | Backend tests (against whatever `backend/.env` points at)      |
 | `pnpm check`     | Format check, lint and typecheck: what CI runs before tests    |
 | `pnpm build`     | Builds both projects                                           |
 
@@ -48,17 +46,20 @@ To run something in one project only: `pnpm --filter backend <script>` or `pnpm 
 
 ## Databases
 
-| Environment | Database                              | Where `DATABASE_URL` is set              |
-| ----------- | ------------------------------------- | ---------------------------------------- |
-| Local       | `pnpm db:dev` (local Prisma Postgres) | `backend/.env` (gitignored)              |
-| Preview     | Separate Prisma Postgres database     | Vercel env var, scoped to **Preview**    |
-| Production  | Production Prisma Postgres database   | Vercel env var, scoped to **Production** |
+There are two hosted Prisma Postgres databases:
+
+| Database        | Used by                                      | Where `DATABASE_URL` is set                                     |
+| --------------- | -------------------------------------------- | --------------------------------------------------------------- |
+| **Development** | Your machine, and Vercel preview deployments | `backend/.env` (gitignored), and the Vercel **Preview** env var |
+| **Live**        | The production site only                     | The Vercel **Production** env var only                          |
 
 Rules:
 
-- `prisma migrate dev` (`pnpm --filter backend db:migrate`) only ever runs against the **local** database.
-- Production and preview only get `prisma migrate deploy` (`pnpm --filter backend db:deploy`), which applies committed migrations and never resets data.
-- `pnpm --filter backend db:reset` wipes and re-seeds the local database.
+- `prisma migrate dev` and `db:reset` only ever run against the **development** database.
+- The live database only ever gets `prisma migrate deploy` (`pnpm --filter backend db:deploy`), which applies committed migrations and never resets data.
+- The live database URL never goes in `backend/.env`.
+
+CI doesn't use either: it starts its own temporary Postgres for each run and throws it away afterwards.
 
 See [backend/documentation/SCHEMA_CHANGE.md](backend/documentation/SCHEMA_CHANGE.md) for the schema change workflow.
 
@@ -78,4 +79,5 @@ Recommended settings in each Vercel project:
 - **Settings → Build and Deployment → Root Directory**: enable _Include files outside the root directory in the Build Step_ (on by default for new projects).
 - **Skip deployments when there are no changes to the root directory or its dependencies**: on, so a frontend-only commit doesn't redeploy the backend and vice versa.
 - **Install Command** (optional, saves build time): `pnpm install --filter backend...` or `pnpm install --filter frontend...`.
-- **Environment variables**: `DATABASE_URL` and `TMDB_TOKEN` on the backend, `VITE_API_BACKEND_URL` on the frontend, each with separate Production and Preview values.
+- **Environment variables**: `DATABASE_URL` and `TMDB_TOKEN` on the backend, `VITE_API_BACKEND_URL` on the frontend, each with separate Production and Preview values. On the backend, Preview's `DATABASE_URL` is the development database and Production's is the live one.
+- **CORS for preview frontends**: the backend always allows `localhost:5173` and the live frontend. To let preview frontends call the backend, set `CORS_ALLOWED_ORIGINS` on the backend's **Preview** environment, e.g. `https://trackmyfilms-*-myteam.vercel.app` (comma-separate several; `*` matches part of a hostname but never a dot).
