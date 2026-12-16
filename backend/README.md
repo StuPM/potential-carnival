@@ -9,7 +9,6 @@ IDEA: A typed, validated and tested Hono backend for my media tracking website.
 
 ## TODO
 
-- Fix `src/tests/films.test.ts`: it calls `client.films`, but the router is mounted at `/film` in `src/index.ts`. `pnpm typecheck` flags this (TS2551), and the tests 404 until it's fixed.
 - Authentication for admin routes, post, patch, delete.
 - Authentication for the rest, making sure it only comes from the frontend or testing.
 - Rate limiting
