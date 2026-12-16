@@ -7,6 +7,8 @@ Media tracking site: a Vue frontend and a Hono + Prisma backend, managed as one 
 | [`backend/`](backend/)   | Hono API, Prisma Postgres, Vitest | [backend/README.md](backend/README.md)   |
 | [`frontend/`](frontend/) | Vue 3, Vite, Nuxt UI, Pinia       | [frontend/README.md](frontend/README.md) |
 
+New to the repo, or wondering why something is set up the way it is? Read [How it all works](documentation/HOW_IT_WORKS.md).
+
 ## Getting started
 
 Requires Node 24 (see `.nvmrc`) and pnpm (the version is pinned in `package.json`; `corepack enable` picks it up).
