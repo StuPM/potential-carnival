@@ -18,7 +18,8 @@ function useApi() {
         body: body ? JSON.stringify(body) : undefined,
       });
 
-      if (!res.ok) throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+      if (!res.ok)
+        throw new Error(`Request failed: ${res.status} ${res.statusText}`);
       data.value = await res.json();
       return data.value;
     } catch (e) {

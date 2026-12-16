@@ -1,17 +1,26 @@
 <template>
-
   <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
     <div v-for="record in store.filtered" @click="clickOnRecord(record)">
-      <img v-if="record.media.type == 'film'" :src="'https://image.tmdb.org/t/p/w342/' + record.media.posterPath" />
+      <img
+        v-if="record.media.type == 'film'"
+        :src="'https://image.tmdb.org/t/p/w342/' + record.media.posterPath"
+      />
       <div v-else>{{ record.media.title }}</div>
     </div>
 
-    <UModal v-model:open="drawerOpen" fullscreen :close="{
-      color: 'primary',
-      variant: 'outline',
-      class: 'rounded-full'
-    }" :ui="{ wrapper: 'flex-1 min-w-0 overflow-hidden', close: 'static shrink-0' }">
-
+    <UModal
+      v-model:open="drawerOpen"
+      fullscreen
+      :close="{
+        color: 'primary',
+        variant: 'outline',
+        class: 'rounded-full',
+      }"
+      :ui="{
+        wrapper: 'flex-1 min-w-0 overflow-hidden',
+        close: 'static shrink-0',
+      }"
+    >
       <template #title>
         <Vue3Marquee :clone="true" :animate-on-overflow-only="true">
           <span class="pr-12">{{ modalTitle }}</span>
@@ -21,23 +30,43 @@
       <template #body>
         <div v-if="openRecord" class="flex flex-col">
           <div class="flex">
-            <div class="flex flex-col relative w-1/2 aspect-[2/3] rounded-md overflow-hiddsen ">
+            <div
+              class="flex flex-col relative w-1/2 aspect-[2/3] rounded-md overflow-hiddsen"
+            >
               <!-- TODO Could turn into component v-if="openRecord.media.type == 'film'" -->
-              <img class="w-full h-full object-cover"
-                :src="openRecord.media.posterPath ? 'https://image.tmdb.org/t/p/w342/' + openRecord.media.posterPath : '/poster-placeholder.svg'" />
+              <img
+                class="w-full h-full object-cover"
+                :src="
+                  openRecord.media.posterPath
+                    ? 'https://image.tmdb.org/t/p/w342/' +
+                      openRecord.media.posterPath
+                    : '/poster-placeholder.svg'
+                "
+              />
               <div>
-                <div>{{ format(parseISO(openRecord.finished), 'dd/MM/yyyy') }}</div>
+                <div>
+                  {{ format(parseISO(openRecord.finished), "dd/MM/yyyy") }}
+                </div>
                 <div>{{ openRecord.location }}</div>
               </div>
             </div>
             <div class="right flex flex-col">
               <div>
                 <p>Rating:</p>
-                <UInputRating :step="0.5" v-model="modelReview" readonly hoverable />
+                <UInputRating
+                  :step="0.5"
+                  v-model="modelReview"
+                  readonly
+                  hoverable
+                />
               </div>
-              <div>Released: {{ format(parseISO(openRecord.finished), 'dd/MM/yyyy') }}</div>
+              <div>
+                Released:
+                {{ format(parseISO(openRecord.finished), "dd/MM/yyyy") }}
+              </div>
               <div>Length</div>
-              <div>Genres
+              <div>
+                Genres
                 <!-- todo fix this -->
                 <template v-for="genre in openRecord.media.genres">
                   <UBadge :label="genre.toUpperCase()" />
@@ -65,23 +94,19 @@
           <section>
             <h3>History</h3>
           </section>
-
         </div>
       </template>
     </UModal>
-
   </div>
 </template>
 <script setup lang="ts">
-
 import { computed, onMounted, ref } from "vue";
 import type { mediaRecord } from "../utils/types";
-import { useMediaStore } from '../store/pinia';
+import { useMediaStore } from "../store/pinia";
 import { format, parseISO } from "date-fns";
-const store = useMediaStore()
+const store = useMediaStore();
 
-
-const openRecord = ref<mediaRecord | null>(null)
+const openRecord = ref<mediaRecord | null>(null);
 
 /**
  * Whether the drawer should open or not
@@ -90,26 +115,31 @@ const openRecord = ref<mediaRecord | null>(null)
  */
 const drawerOpen = computed({
   get: () => openRecord.value !== null,
-  set: (open) => { if (!open) openRecord.value = null }
-})
+  set: (open) => {
+    if (!open) openRecord.value = null;
+  },
+});
 
 // Click on a record, save the record and open the modal
 const clickOnRecord = (record: mediaRecord) => {
-  console.log(record)
-  openRecord.value = record
-}
+  console.log(record);
+  openRecord.value = record;
+};
 
 const modalTitle = computed(() => {
   if (openRecord.value?.media.title !== openRecord.value?.media.originalTitle) {
-    return openRecord.value?.media.title + ' / ' + openRecord.value?.media.originalTitle
+    return (
+      openRecord.value?.media.title +
+      " / " +
+      openRecord.value?.media.originalTitle
+    );
   }
-  return openRecord.value?.media.title
-})
-
+  return openRecord.value?.media.title;
+});
 
 const modelReview = computed(() => {
-  return Number(openRecord.value?.rating) / 2
-})
+  return Number(openRecord.value?.rating) / 2;
+});
 
 // Fetch the data for the supplied record
 // const fetchData = async () => {
@@ -123,7 +153,7 @@ const modelReview = computed(() => {
 // };
 
 onMounted(() => {
-  store.load()
+  store.load();
 });
 </script>
 
@@ -131,9 +161,8 @@ onMounted(() => {
 .test2 {
   width: 100%;
   /* display: grid; */
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr))
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
 }
-
 
 .test2 img {
   width: 100%;

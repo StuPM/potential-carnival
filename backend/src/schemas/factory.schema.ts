@@ -22,6 +22,6 @@ export const includeQuerySchema = type({
 export const mediaHistorySchema = type({
   finished: `string.date < ${Date.now()}`,
   rating: "0 < number <= 10",
-  "location": "'cinema' | 'home' | null",
+  location: "'cinema' | 'home' | null",
   "review?": "string",
 });

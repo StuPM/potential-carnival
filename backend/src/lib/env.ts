@@ -8,7 +8,7 @@ const envSchema = type({
   "NODE_ENV?": "'development' | 'production' | 'test'",
 });
 
-const result = envSchema(process.env); 
+const result = envSchema(process.env);
 
 if (result instanceof type.errors) {
   console.error("Invalid enviornment: " + result.summary);

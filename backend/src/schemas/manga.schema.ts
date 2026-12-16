@@ -5,7 +5,7 @@ const genres = type("string.lower");
 
 const year = new Date().getFullYear();
 
-export const mangaPostSave = type({ 
+export const mangaPostSave = type({
   title: "string > 3",
   originalTitle: "string",
   originalLanguage: "string <= 3",

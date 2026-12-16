@@ -16,6 +16,6 @@ export const filmPostSchema = type({
   originalLanguage: "string",
   overview: "string",
   posterPath: "/([a-z0-9\-]*.(?:jpg|png))/",
-  releaseDate : "string.date",
-  genreIds : "number[]"
-}).and(mediaHistorySchema)
+  releaseDate: "string.date",
+  genreIds: "number[]",
+}).and(mediaHistorySchema);

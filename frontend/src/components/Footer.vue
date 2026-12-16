@@ -1,11 +1,13 @@
 <template>
-  <UFooter :ui="{
-    root: 'fixed bottom-0 inset-x-0 z-50 bg-default border-t border-default',
-    container: 'flex items-center py-2 lg:py-2',
-    left: 'order-1 flex-1 mt-0 lg:justify-center',
-    center: 'order-2 flex-1 mt-0',
-    right: 'order-3 flex-1 lg:justify-center'
-  }">
+  <UFooter
+    :ui="{
+      root: 'fixed bottom-0 inset-x-0 z-50 bg-default border-t border-default',
+      container: 'flex items-center py-2 lg:py-2',
+      left: 'order-1 flex-1 mt-0 lg:justify-center',
+      center: 'order-2 flex-1 mt-0',
+      right: 'order-3 flex-1 lg:justify-center',
+    }"
+  >
     <template #left>
       <UColorModeButton />
     </template>

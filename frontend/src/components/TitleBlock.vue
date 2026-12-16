@@ -7,7 +7,11 @@
       <!-- TODO Hide before loaded -->
       <p class="test">
         Last updated:
-        <NumberFlow :prefix="stats?.prefix" :value="stats?.daysAgo" :suffix="stats?.suffix" />
+        <NumberFlow
+          :prefix="stats?.prefix"
+          :value="stats?.daysAgo"
+          :suffix="stats?.suffix"
+        />
       </p>
       >
     </section>
@@ -15,12 +19,13 @@
       <p>tracked by Stuart</p>
       <p>
         since
-        <NumberFlow :value="stats?.firstCreated" :format="{ useGrouping: false }" />
+        <NumberFlow
+          :value="stats?.firstCreated"
+          :format="{ useGrouping: false }"
+        />
       </p>
 
-      <p>
-        <NumberFlow :value="stats?.totalEntries" /> entries
-      </p>
+      <p><NumberFlow :value="stats?.totalEntries" /> entries</p>
     </section>
   </header>
 </template>
