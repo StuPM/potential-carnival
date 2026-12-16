@@ -48,6 +48,7 @@ export const useMediaStore = defineStore("media", {
         this.records = await backendAPIRoutes().fetchMedia();
       } catch (e) {
         // this.error = e
+        console.log(e);
       } finally {
         this.loading = false;
       }
