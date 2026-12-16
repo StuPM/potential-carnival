@@ -6,6 +6,8 @@ const envSchema = type({
   TMDB_TOKEN: "string > 0",
   "PORT?": "string.numeric.parse",
   "NODE_ENV?": "'development' | 'production' | 'test'",
+  // Comma-separated extra origins for CORS, `*` allowed, e.g. Vercel preview frontends
+  "CORS_ALLOWED_ORIGINS?": "string",
 });
 
 const result = envSchema(process.env);
