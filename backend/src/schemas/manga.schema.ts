@@ -10,7 +10,7 @@ export const mangaPostSave = type({
   originalTitle: "string",
   originalLanguage: "string <= 3",
   description: "string",
-  posterPath: "/([a-z0-9\-]*.(?:jpg|png))/",
+  posterPath: "/([a-z0-9-]*.(?:jpg|png))/",
   releaseDate: type("number").narrow((n) => n > 1900 && n <= year),
   genres: genres.array(),
 })

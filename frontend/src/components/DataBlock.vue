@@ -1,6 +1,10 @@
 <template>
   <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
-    <div v-for="record in store.filtered" @click="clickOnRecord(record)">
+    <div
+      v-for="record in store.filtered"
+      :key="record.id"
+      @click="clickOnRecord(record)"
+    >
       <img
         v-if="record.media.type == 'film'"
         :src="'https://image.tmdb.org/t/p/w342/' + record.media.posterPath"
@@ -54,8 +58,8 @@
               <div>
                 <p>Rating:</p>
                 <UInputRating
-                  :step="0.5"
                   v-model="modelReview"
+                  :step="0.5"
                   readonly
                   hoverable
                 />
@@ -68,7 +72,7 @@
               <div>
                 Genres
                 <!-- todo fix this -->
-                <template v-for="genre in openRecord.media.genres">
+                <template v-for="genre in openRecord.media.genres" :key="genre">
                   <UBadge :label="genre.toUpperCase()" />
                 </template>
               </div>
