@@ -2,11 +2,11 @@ export type mediaRecord = {
   created: string;
   finished: string;
   id: string;
-  location: "cinema" | "home";
+  location: string | null; // e.g. cinema, home, kindle, paperback
   media: innerMediaRecord;
   mediaId: string;
-  rating: number;
-  review: string;
+  rating: number; // 0-10, shown as 0-5 stars
+  review: string | null;
 };
 
 type innerMediaRecord = {

@@ -6,3 +6,9 @@
 @theme {
   --font-sans: "IBM Plex Mono", ui-monospace, Consolas, monospace;
 }
+
+/* Sticky stack: title bar, then year header, then month label. Each sticks below the one above */
+:root {
+  --title-bar-height: 3.5rem;
+  --year-header-height: 2rem;
+}

@@ -1,97 +1,83 @@
 <template>
-  <header>
-    <section class="byline">
-      <p>stuart@myFiles</p>
-      <p class="test">Personal media log. Films watched, books read.</p>
-      <p class="test">Public read-only. Admin access requires auth.</p>
-      <!-- TODO Hide before loaded -->
-      <p class="test">
-        Last updated:
-        <NumberFlow :prefix="stats?.prefix" :value="stats?.daysAgo" :suffix="stats?.suffix" />
-      </p>
-      >
-    </section>
-    <section class="tracked">
-      <p>tracked by Stuart</p>
-      <p>
-        since
-        <NumberFlow :value="stats?.firstCreated" :format="{ useGrouping: false }" />
-      </p>
+  <UFooter
+    :ui="{
+      // UFooter stacks below lg by default; these overrides keep one row at every width
+      root: 'sticky top-0 z-50 bg-default border-b border-default',
+      container: 'flex h-(--title-bar-height) items-center gap-3 py-0 lg:py-0',
+      left: 'order-1 flex-1 mt-0 justify-start',
+      center: 'order-2 mt-0',
+      right: 'order-3 flex-1 justify-end',
+    }"
+  >
+    <template #left>
+      <UPopover :content="{ align: 'start', sideOffset: 8 }" :ui="{ content: 'w-72 p-1.5' }">
+        <UButton color="neutral" variant="ghost" class="rounded-full p-0" aria-label="Open profile menu">
+          <UAvatar src="https://avatars.githubusercontent.com/u/739984?v=4" alt="" loading="lazy" />
+        </UButton>
 
-      <p><NumberFlow :value="stats?.totalEntries" /> entries</p>
-    </section>
-  </header>
+        <template #content>
+          <div class="px-2.5 py-2">
+            <p class="font-semibold text-highlighted">{{ owner }}'s log</p>
+            <p class="text-xs text-primary">{{ entryCount }} entries since {{ trackingSince }}</p>
+          </div>
+
+          <USeparator class="my-1" />
+
+          <UButton
+            :to="REPO_URL"
+            target="_blank"
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-info"
+            block
+            class="justify-start items-start text-left"
+          >
+            <span class="flex flex-col">
+              <span>About this log</span>
+              <span class="text-xs font-normal text-muted"> What it is and how it's built </span>
+            </span>
+          </UButton>
+
+          <div class="flex items-start gap-1.5 px-2.5 py-1.5 text-sm">
+            <UIcon name="i-lucide-copyright" class="size-5 shrink-0 text-dimmed" />
+            <span class="flex flex-col">
+              <span class="font-medium text-default">Credits</span>
+              <span class="text-xs text-muted"> Data from TMDB, MangaDex and Hardcover </span>
+            </span>
+          </div>
+
+          <USeparator class="my-1" />
+
+          <UButton
+            to="/admin"
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-lock"
+            label="Sign in as admin"
+            block
+            class="justify-start"
+          />
+        </template>
+      </UPopover>
+    </template>
+
+    <template #right>
+      <UColorModeButton />
+    </template>
+
+    <!-- <p>6 of 6 entries show</p>
+    <p>Sorted by:</p>
+    <RouterLink to="/admin">
+      <p>Admin</p>
+    </RouterLink> -->
+  </UFooter>
 </template>
+
 <script setup lang="ts">
-import { formatDistanceToNow, getYear } from "date-fns";
-import { onMounted, ref } from "vue";
-import NumberFlow from "@number-flow/vue";
+const REPO_URL = "https://github.com/StuPM/potential-carnival";
 
-// TODO LOADING
-import { backendAPIRoutes } from "../utils/media";
-const { fetchStats } = backendAPIRoutes();
-
-import { type apiStats } from "../utils/types";
-
-const defaultApiStats: apiStats = {
-  firstCreated: 1991,
-  lastCreated: "",
-  totalEntries: 0,
-
-  daysAgo: 0,
-  prefix: "",
-  suffix: "",
-};
-
-const stats = ref<apiStats>({ ...defaultApiStats });
-
-/**
- * Compute distance between a date and now, then split it around the number,
- * e.g. "about 3 days ago" → { prefix: "about ", daysAgo: 3, suffix: " days ago" }
- * @param inputDate string iso date
- */
-const distanceBetweenDates = (inputDate: string) => {
-  const distance = formatDistanceToNow(inputDate, {
-    addSuffix: true,
-  });
-
-  const groups = distance.match(/^(?<prefix>.*?)(?<daysAgo>\d+)(?<suffix>.*)$/)?.groups;
-
-  return {
-    prefix: groups?.prefix ?? "",
-    daysAgo: Number(groups?.daysAgo ?? 0),
-    suffix: groups?.suffix ?? "",
-  };
-};
-
-onMounted(async () => {
-  try {
-    const res = await fetchStats();
-
-    stats.value = {
-      ...defaultApiStats,
-      ...(res.lastCreated ? distanceBetweenDates(res.lastCreated) : {}),
-      lastCreated: res.lastCreated ?? "",
-      totalEntries: res.totalEntries,
-      ...(res.firstCreated ? { firstCreated: getYear(res.firstCreated) } : {}),
-    };
-  } catch (error) {
-    console.error("Error fetching stats:", error);
-  }
-});
+// TODO: placeholders until these come from the stats endpoint
+const owner = "Stuart";
+const entryCount = 13;
+const trackingSince = "2025-11";
 </script>
-<style>
-.byline {
-  text-align: left;
-}
-
-.test:before {
-  content: "\2192";
-}
-
-.tracked {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-}
-</style>
