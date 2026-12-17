@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_ALLOWED_ORIGINS,
-  createOriginMatcher,
-  parseOriginList,
-} from "../lib/cors.js";
+import { DEFAULT_ALLOWED_ORIGINS, createOriginMatcher, parseOriginList } from "../lib/cors.js";
 
 describe("CORS origins", () => {
   it("allows the default origins", () => {
@@ -15,16 +11,10 @@ describe("CORS origins", () => {
   });
 
   it("matches Vercel preview URLs with a wildcard", () => {
-    const isAllowed = createOriginMatcher([
-      "https://trackmyfilms-*-myteam.vercel.app",
-    ]);
+    const isAllowed = createOriginMatcher(["https://trackmyfilms-*-myteam.vercel.app"]);
 
-    expect(isAllowed("https://trackmyfilms-abc123-myteam.vercel.app")).toBe(
-      true,
-    );
-    expect(
-      isAllowed("https://trackmyfilms-git-develop-myteam.vercel.app"),
-    ).toBe(true);
+    expect(isAllowed("https://trackmyfilms-abc123-myteam.vercel.app")).toBe(true);
+    expect(isAllowed("https://trackmyfilms-git-develop-myteam.vercel.app")).toBe(true);
     expect(isAllowed("https://trackmyfilms-myteam.vercel.app")).toBe(false);
   });
 
@@ -43,10 +33,7 @@ describe("CORS origins", () => {
   });
 
   it("parses a comma-separated env value", () => {
-    expect(parseOriginList(" https://a.dev , ,https://b.dev ")).toEqual([
-      "https://a.dev",
-      "https://b.dev",
-    ]);
+    expect(parseOriginList(" https://a.dev , ,https://b.dev ")).toEqual(["https://a.dev", "https://b.dev"]);
     expect(parseOriginList(undefined)).toEqual([]);
   });
 });

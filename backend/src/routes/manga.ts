@@ -26,55 +26,51 @@ const app = new Hono()
     const data = await res.json();
     return c.json(data.data);
   })
-  .post(
-    "/",
-    sValidator("json", mangaPostSave, onValidationError),
-    async (c) => {
-      const body = c.req.valid("json");
+  .post("/", sValidator("json", mangaPostSave, onValidationError), async (c) => {
+    const body = c.req.valid("json");
 
-      const uniqueID = MEDIATYPE.manga + "-" + body["id"];
+    const uniqueID = MEDIATYPE.manga + "-" + body["id"];
 
-      const createMedia = await prisma.media.upsert({
-        where: { id: uniqueID },
-        create: {
-          id: uniqueID,
-          type: MEDIATYPE.manga,
-          manga: {
-            create: {
-              externalId: body["id"],
-              title: body["title"],
-              originalTitle: body["originalTitle"],
-              originalLanguage: body["originalLanguage"],
-              overview: body["description"],
-              posterPath: body["posterPath"],
-              releaseDate: new Date(body["releaseDate"], 0, 1), // MangaDex only store year
-              genres: body["genres"],
-            },
-          },
-          mediaHistory: {
-            create: {
-              // mediaId: uniqueID, - No need to include as FK included as default
-              finished: new Date(body["finished"]),
-              rating: body["rating"],
-              review: body["review"],
-              location: body["location"],
-            },
+    const createMedia = await prisma.media.upsert({
+      where: { id: uniqueID },
+      create: {
+        id: uniqueID,
+        type: MEDIATYPE.manga,
+        manga: {
+          create: {
+            externalId: body["id"],
+            title: body["title"],
+            originalTitle: body["originalTitle"],
+            originalLanguage: body["originalLanguage"],
+            overview: body["description"],
+            posterPath: body["posterPath"],
+            releaseDate: new Date(body["releaseDate"], 0, 1), // MangaDex only store year
+            genres: body["genres"],
           },
         },
-        update: {
-          mediaHistory: {
-            create: {
-              finished: new Date(body["finished"]),
-              rating: body["rating"],
-              review: body["review"],
-              location: body["location"],
-            },
+        mediaHistory: {
+          create: {
+            // mediaId: uniqueID, - No need to include as FK included as default
+            finished: new Date(body["finished"]),
+            rating: body["rating"],
+            review: body["review"],
+            location: body["location"],
           },
         },
-      });
+      },
+      update: {
+        mediaHistory: {
+          create: {
+            finished: new Date(body["finished"]),
+            rating: body["rating"],
+            review: body["review"],
+            location: body["location"],
+          },
+        },
+      },
+    });
 
-      return c.json(createMedia);
-    },
-  );
+    return c.json(createMedia);
+  });
 
 export default app;

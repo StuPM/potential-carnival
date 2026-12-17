@@ -26,10 +26,7 @@ export const useMediaStore = defineStore("media", {
 
       return state.records.filter((record) => {
         console.log(record);
-        return (
-          record.media.title.toLowerCase().includes(q) ||
-          record.media.originalTitle.toLowerCase().includes(q)
-        );
+        return record.media.title.toLowerCase().includes(q) || record.media.originalTitle.toLowerCase().includes(q);
       });
     },
   },

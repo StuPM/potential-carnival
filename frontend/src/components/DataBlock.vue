@@ -1,14 +1,7 @@
 <template>
   <div class="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))]">
-    <div
-      v-for="record in store.filtered"
-      :key="record.id"
-      @click="clickOnRecord(record)"
-    >
-      <img
-        v-if="record.media.type == 'film'"
-        :src="'https://image.tmdb.org/t/p/w342/' + record.media.posterPath"
-      />
+    <div v-for="record in store.filtered" :key="record.id" @click="clickOnRecord(record)">
+      <img v-if="record.media.type == 'film'" :src="'https://image.tmdb.org/t/p/w342/' + record.media.posterPath" />
       <div v-else>{{ record.media.title }}</div>
     </div>
 
@@ -34,16 +27,13 @@
       <template #body>
         <div v-if="openRecord" class="flex flex-col">
           <div class="flex">
-            <div
-              class="flex flex-col relative w-1/2 aspect-[2/3] rounded-md overflow-hiddsen"
-            >
+            <div class="flex flex-col relative w-1/2 aspect-[2/3] rounded-md overflow-hiddsen">
               <!-- TODO Could turn into component v-if="openRecord.media.type == 'film'" -->
               <img
                 class="w-full h-full object-cover"
                 :src="
                   openRecord.media.posterPath
-                    ? 'https://image.tmdb.org/t/p/w342/' +
-                      openRecord.media.posterPath
+                    ? 'https://image.tmdb.org/t/p/w342/' + openRecord.media.posterPath
                     : '/poster-placeholder.svg'
                 "
               />
@@ -57,12 +47,7 @@
             <div class="right flex flex-col">
               <div>
                 <p>Rating:</p>
-                <UInputRating
-                  v-model="modelReview"
-                  :step="0.5"
-                  readonly
-                  hoverable
-                />
+                <UInputRating v-model="modelReview" :step="0.5" readonly hoverable />
               </div>
               <div>
                 Released:
@@ -132,11 +117,7 @@ const clickOnRecord = (record: mediaRecord) => {
 
 const modalTitle = computed(() => {
   if (openRecord.value?.media.title !== openRecord.value?.media.originalTitle) {
-    return (
-      openRecord.value?.media.title +
-      " / " +
-      openRecord.value?.media.originalTitle
-    );
+    return openRecord.value?.media.title + " / " + openRecord.value?.media.originalTitle;
   }
   return openRecord.value?.media.title;
 });

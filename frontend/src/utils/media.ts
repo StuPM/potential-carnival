@@ -10,11 +10,7 @@ function useApi() {
 
   // T is the response shape the caller expects. It isn't checked at runtime,
   // so keep the types in ./types in step with what the backend returns.
-  async function request<T>(
-    method: string,
-    path: string,
-    body?: object,
-  ): Promise<T> {
+  async function request<T>(method: string, path: string, body?: object): Promise<T> {
     loading.value = true;
     error.value = null;
 
@@ -25,8 +21,7 @@ function useApi() {
         body: body ? JSON.stringify(body) : undefined,
       });
 
-      if (!res.ok)
-        throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+      if (!res.ok) throw new Error(`Request failed: ${res.status} ${res.statusText}`);
       const json = (await res.json()) as T;
       data.value = json;
       return json;

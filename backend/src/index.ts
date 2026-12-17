@@ -4,11 +4,7 @@ import { cors } from "hono/cors";
 
 import prisma from "./lib/prisma.js";
 import { env } from "./lib/env.js";
-import {
-  DEFAULT_ALLOWED_ORIGINS,
-  createOriginMatcher,
-  parseOriginList,
-} from "./lib/cors.js";
+import { DEFAULT_ALLOWED_ORIGINS, createOriginMatcher, parseOriginList } from "./lib/cors.js";
 import { MEDIATYPE } from "./generated/prisma/enums.js";
 
 import { createMediaFactory } from "./routes/factory.js";
@@ -33,10 +29,7 @@ const manga = createMediaFactory({
 // const books = createMediaFactory({ api : bookAdapter, model : prisma.books, prefix : "book"})
 // const anime = createMediaFactory({ api : bookAdapter, model : prisma.books, prefix : "book"})
 
-const isAllowedOrigin = createOriginMatcher([
-  ...DEFAULT_ALLOWED_ORIGINS,
-  ...parseOriginList(env.CORS_ALLOWED_ORIGINS),
-]);
+const isAllowedOrigin = createOriginMatcher([...DEFAULT_ALLOWED_ORIGINS, ...parseOriginList(env.CORS_ALLOWED_ORIGINS)]);
 
 const app = new Hono()
   .use(logger())

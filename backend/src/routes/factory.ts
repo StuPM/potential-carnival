@@ -2,11 +2,7 @@ import { Hono } from "hono";
 import { sValidator } from "@hono/standard-validator";
 import prisma from "../lib/prisma.js";
 import { Prisma } from "../generated/prisma/client.js";
-import {
-  mediaHistorySchema,
-  idParamSchema,
-  includeQuerySchema,
-} from "../schemas/factory.schema.js";
+import { mediaHistorySchema, idParamSchema, includeQuerySchema } from "../schemas/factory.schema.js";
 import { onValidationError } from "../schemas/validations.js";
 
 import { MEDIATYPE } from "../generated/prisma/client.js";
@@ -32,9 +28,7 @@ interface FactoryConfig {
  */
 export function createMediaFactory(config: FactoryConfig) {
   // Conditionally push on the factory custom routes if supplied, they have priority over the default routes
-  const baseHono = config.routes
-    ? new Hono().route("/", config.routes)
-    : new Hono();
+  const baseHono = config.routes ? new Hono().route("/", config.routes) : new Hono();
 
   return (
     baseHono
@@ -77,49 +71,41 @@ export function createMediaFactory(config: FactoryConfig) {
       /**
        * Patch Edit an already existing history
        */
-      .patch(
-        "/:id",
-        sValidator("json", mediaHistorySchema, onValidationError),
-        async (c) => {
-          // TODO Ensure that we already have the film in the database beforehand
-          // TODO Validate the history object
-          // TODO Only update what has changed
+      .patch("/:id", sValidator("json", mediaHistorySchema, onValidationError), async (c) => {
+        // TODO Ensure that we already have the film in the database beforehand
+        // TODO Validate the history object
+        // TODO Only update what has changed
 
-          // TODO Validate id and body
-          const id = c.req.param("id");
-          const body = await c.req.json();
+        // TODO Validate id and body
+        const id = c.req.param("id");
+        const body = await c.req.json();
 
-          const finshedTemp = body["finishedAt"]
-            ? new Date(body["finishedAt"])
-            : undefined;
+        const finshedTemp = body["finishedAt"] ? new Date(body["finishedAt"]) : undefined;
 
-          try {
-            // Ignore if undefined and dont add it to the Prisma query
-            const updateHistory = await prisma.mediaHistory.update({
-              where: { id: id },
-              data: {
-                finished: finshedTemp,
-                rating: body["rating"] || undefined,
-                location: body["cinema"] || undefined,
-                review: body["review"] ?? undefined,
-              },
-            });
+        try {
+          // Ignore if undefined and dont add it to the Prisma query
+          const updateHistory = await prisma.mediaHistory.update({
+            where: { id: id },
+            data: {
+              finished: finshedTemp,
+              rating: body["rating"] || undefined,
+              location: body["cinema"] || undefined,
+              review: body["review"] ?? undefined,
+            },
+          });
 
-            return c.json(updateHistory);
-          } catch (e) {
-            // TODO Pull this into own function return errorchecker(e)
-            if (e instanceof Prisma.PrismaClientKnownRequestError) {
-              if (e.code === "P2025") {
-                console.log(
-                  "There is a unique constraint violation, a new user cannot be created with this email",
-                );
-              }
+          return c.json(updateHistory);
+        } catch (e) {
+          // TODO Pull this into own function return errorchecker(e)
+          if (e instanceof Prisma.PrismaClientKnownRequestError) {
+            if (e.code === "P2025") {
+              console.log("There is a unique constraint violation, a new user cannot be created with this email");
             }
-
-            return c.json({ error: "Bad request" }, 400);
           }
-        },
-      )
+
+          return c.json({ error: "Bad request" }, 400);
+        }
+      })
       /**
        * Delete
        *

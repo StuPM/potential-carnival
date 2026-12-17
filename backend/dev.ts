@@ -9,6 +9,4 @@ serve({
   port,
 });
 
-console.log(
-  `🚀 Hono Backend standalone server running at http://localhost:${port}`,
-);
+console.log(`🚀 Hono Backend standalone server running at http://localhost:${port}`);

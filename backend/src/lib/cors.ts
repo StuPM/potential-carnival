@@ -2,10 +2,7 @@
  * Origins every environment accepts: local Vite dev server and the live frontend.
  * Extra origins (e.g. Vercel preview frontends) come from the CORS_ALLOWED_ORIGINS env var.
  */
-export const DEFAULT_ALLOWED_ORIGINS = [
-  "http://localhost:5173",
-  "https://trackmyfilms.spmcgee.dev",
-];
+export const DEFAULT_ALLOWED_ORIGINS = ["http://localhost:5173", "https://trackmyfilms.spmcgee.dev"];
 
 /** Splits a comma-separated env var value into trimmed, non-empty origin patterns. */
 export const parseOriginList = (value: string | undefined): string[] =>
@@ -25,12 +22,9 @@ export const parseOriginList = (value: string | undefined): string[] =>
  */
 export const createOriginMatcher = (patterns: string[]) => {
   const regexes = patterns.map((pattern) => {
-    const escaped = pattern
-      .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
-      .replace(/\*/g, "[a-z0-9-]+");
+    const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[a-z0-9-]+");
     return new RegExp(`^${escaped}$`, "i");
   });
 
-  return (origin: string): boolean =>
-    regexes.some((regex) => regex.test(origin));
+  return (origin: string): boolean => regexes.some((regex) => regex.test(origin));
 };

@@ -59,12 +59,7 @@
     },
     {
       "label": "dev:all",
-      "dependsOn": [
-        "backend: dev",
-        "backend: typecheck",
-        "backend: test",
-        "frontend: dev"
-      ],
+      "dependsOn": ["backend: dev", "backend: typecheck", "backend: test", "frontend: dev"],
       "dependsOrder": "parallel",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []
