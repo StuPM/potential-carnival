@@ -1,21 +1,24 @@
 {
-  "name": "BACKEND",
+  "name": "backend",
   "type": "module",
   "private": true,
   "version": "0.1.0",
   "engines": {
-    "node": "22"
+    "node": "24"
   },
-  "packageManager": "pnpm@10.34.4",
   "scripts": {
-    "build": "tsc --noEmit false || true",
+    "build": "tsc --noEmit",
     "dev": "tsx watch dev.ts",
     "dev:typecheck": "tsc --noEmit --watch --preserveWatchOutput",
     "dev:test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset",
     "postinstall": "prisma generate"
   },
   "dependencies": {
@@ -23,13 +26,13 @@
     "@prisma/adapter-pg": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "arktype": "^2.2.0",
-    "hono": "^4.12.28",
+    "dotenv": "^17.4.2",
+    "hono": "^4.13.2",
     "pg": "^8.21.0"
   },
   "devDependencies": {
-    "@hono/node-server": "^2.0.3",
-    "@types/node": "^26.1.0",
-    "dotenv": "^17.4.2",
+    "@hono/node-server": "^2.1.1",
+    "@types/node": "^24.13.3",
     "prisma": "^7.8.0",
     "tsx": "^4.7.1",
     "typescript": "^5.9.3",

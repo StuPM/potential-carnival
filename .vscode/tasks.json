@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "dev",
+      "label": "backend: dev",
       "type": "shell",
       "command": "pnpm dev",
       "options": { "cwd": "${workspaceFolder}/backend" },
@@ -16,7 +16,7 @@
       }
     },
     {
-      "label": "typecheck",
+      "label": "backend: typecheck",
       "type": "shell",
       "command": "pnpm dev:typecheck",
       "options": { "cwd": "${workspaceFolder}/backend" },
@@ -30,7 +30,7 @@
       }
     },
     {
-      "label": "test",
+      "label": "backend: test",
       "type": "shell",
       "command": "pnpm dev:test",
       "options": { "cwd": "${workspaceFolder}/backend" },
@@ -44,8 +44,27 @@
       }
     },
     {
+      "label": "frontend: dev",
+      "type": "shell",
+      "command": "pnpm dev",
+      "options": { "cwd": "${workspaceFolder}/frontend" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "presentation": {
+        "group": "dev-all",
+        "panel": "dedicated",
+        "reveal": "always",
+        "focus": false
+      }
+    },
+    {
       "label": "dev:all",
-      "dependsOn": ["dev", "typecheck", "test"],
+      "dependsOn": [
+        "backend: dev",
+        "backend: typecheck",
+        "backend: test",
+        "frontend: dev"
+      ],
       "dependsOrder": "parallel",
       "group": { "kind": "build", "isDefault": true },
       "problemMatcher": []

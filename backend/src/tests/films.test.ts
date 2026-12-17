@@ -8,18 +8,18 @@ describe("Factory - Films", () => {
   //   Call the base route
 
   it("Should return 200 and results", async () => {
-    const res = await client.films.$get("/");
+    const res = await client.film.$get("/");
 
     expect(res.status).toBe(200);
   });
 
   it("Matrix - Media only", async () => {
-    const res = await client.films[":id"].$get({
+    const res = await client.film[":id"].$get({
       param: { id: "603" },
       query: {},
     });
     const body = await res.json();
-    
+
     expect(res.status).toBe(200);
     expect(body).toEqual({
       id: "film-603",
@@ -29,7 +29,7 @@ describe("Factory - Films", () => {
   });
 
   it("Matrix - Media and Film", async () => {
-    const res = await client.films[":id"].$get({
+    const res = await client.film[":id"].$get({
       param: { id: "603" },
       query: { include: "film" },
     });
@@ -57,7 +57,7 @@ describe("Factory - Films", () => {
   });
 
   it("Matrix - Media, Film and History", async () => {
-    const res = await client.films[":id"].$get({
+    const res = await client.film[":id"].$get({
       param: { id: "603" },
       query: { include: "film,history" },
     });
