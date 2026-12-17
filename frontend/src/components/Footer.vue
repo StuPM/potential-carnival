@@ -1,7 +1,7 @@
 <template>
   <UFooter
     :ui="{
-      root: 'fixed bottom-0 inset-x-0 z-50 bg-default border-t border-default',
+      root: 'sticky top-0 z-50 bg-default border-b border-default',
       container: 'flex items-center py-2 lg:py-2',
       left: 'order-1 flex-1 mt-0 lg:justify-center',
       center: 'order-2 flex-1 mt-0',

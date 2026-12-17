@@ -1,8 +1,8 @@
 <template>
   <section id="center" class="pb-16" :class="{ mobile: store.isMobile }">
-    <Search></Search>
-    <DataBlock></DataBlock>
     <Footer></Footer>
+    <DataBlock></DataBlock>
+    <Search></Search>
   </section>
 </template>
 <script setup lang="ts">

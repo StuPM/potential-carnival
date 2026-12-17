@@ -1,6 +1,6 @@
 <template>
   <div
-    class="sticky top-0 z-40 flex items-center gap-2 p-2 bg-default font-mono"
+    class="fixed bottom-0 inset-x-0 z-50 flex items-center gap-2 p-2 bg-default border-t border-default font-mono"
   >
     <UBadge
       icon="i-lucide-rocket"
@@ -12,7 +12,7 @@
     <UInput v-model="store.searchString" placeholder="Search..." class="flex-1">
     </UInput>
 
-    <UPopover :content="{ align: 'end' }">
+    <UPopover :content="{ side: 'top', align: 'end' }">
       <!-- <UButton icon="i-lucide-list-filter" :label="String(store.activeFilterCount)" /> -->
 
       <UButton icon="i-lucide-list-filter" />
