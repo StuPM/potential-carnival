@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import type { mediaRecord, statsResponse } from "./types";
+import type { innerMediaRecord, mediaRecord, mediaWithHistory, statsResponse } from "./types";
 
 const BASE_URL = import.meta.env.VITE_API_BACKEND_URL;
 
@@ -50,6 +50,9 @@ export function backendAPIRoutes() {
     ...api,
     fetchMedia: () => api.get<mediaRecord[]>("media"),
     fetchStats: () => api.get<statsResponse>("stats"),
+    /** Every watch / read of a title */
+    fetchHistory: (media: innerMediaRecord) =>
+      api.get<mediaWithHistory>(`${media.type}/${encodeURIComponent(media.externalId)}?include=history`),
     fetchCustom: <T>(custom: string) => api.get<T>(custom),
   };
 }

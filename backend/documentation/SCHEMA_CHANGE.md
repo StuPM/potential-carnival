@@ -114,20 +114,20 @@ For a breaking change (renaming or removing something the live code uses), split
 
 ## When something goes wrong
 
-| Situation                                            | What to do                                                                                                              |
-| ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Migration is wrong and **not yet applied to live**   | Delete its folder, fix the schema, run `pnpm --filter backend db:reset` and `db:seed`, then create the migration again. |
-| Migration is wrong and **already applied to live**   | Don't edit or delete it. Fix the schema and create a new migration on top.                                              |
-| `migrate deploy` failed partway on the live database | Run `migrate status` to see the failed migration, fix the cause, then see Prisma's guide on `prisma migrate resolve`.   |
-| TypeScript doesn't see a new field                   | `pnpm --filter backend db:generate`                                                                                     |
+| Situation                                            | What to do                                                                                                                  |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Migration is wrong and **not yet applied to live**   | Delete its folder, fix the schema, run `pnpm --filter backend db:reset` (it re-seeds too), then create the migration again. |
+| Migration is wrong and **already applied to live**   | Don't edit or delete it. Fix the schema and create a new migration on top.                                                  |
+| `migrate deploy` failed partway on the live database | Run `migrate status` to see the failed migration, fix the cause, then see Prisma's guide on `prisma migrate resolve`.       |
+| TypeScript doesn't see a new field                   | `pnpm --filter backend db:generate`                                                                                         |
 
 ## Command reference
 
-| Command (from repo root)                                   | Database             | What it does                             |
-| ---------------------------------------------------------- | -------------------- | ---------------------------------------- |
-| `pnpm --filter backend exec prisma migrate dev --name <x>` | **development only** | Creates and applies a migration          |
-| `pnpm --filter backend db:generate`                        | none                 | Regenerates the typed client             |
-| `pnpm --filter backend db:seed`                            | development          | Loads sample data                        |
-| `pnpm --filter backend db:reset`                           | **development only** | Wipes and rebuilds from all migrations   |
-| `pnpm --filter backend exec prisma migrate status`         | either               | Shows applied vs pending migrations      |
-| `pnpm --filter backend db:deploy`                          | live                 | Applies pending migrations; never resets |
+| Command (from repo root)                                   | Database             | What it does                                  |
+| ---------------------------------------------------------- | -------------------- | --------------------------------------------- |
+| `pnpm --filter backend exec prisma migrate dev --name <x>` | **development only** | Creates and applies a migration               |
+| `pnpm --filter backend db:generate`                        | none                 | Regenerates the typed client                  |
+| `pnpm --filter backend db:seed`                            | development          | Loads sample data                             |
+| `pnpm --filter backend db:reset`                           | **development only** | Wipes, rebuilds from all migrations, re-seeds |
+| `pnpm --filter backend exec prisma migrate status`         | either               | Shows applied vs pending migrations           |
+| `pnpm --filter backend db:deploy`                          | live                 | Applies pending migrations; never resets      |

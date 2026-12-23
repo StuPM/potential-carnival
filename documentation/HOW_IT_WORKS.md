@@ -130,7 +130,7 @@ schema.prisma ──migrate dev──▶ migrations/<timestamp>_name/migration.s
 - **The migration files** are the source of truth. They're committed and reviewed like code.
 - **`migrate deploy`** applies any migration files the target database hasn't run yet. It's the only command that should ever touch the live database.
 
-`pnpm --filter backend db:reset` wipes the development database and rebuilds it from the migrations. It deletes all development data (previews included), so run `db:seed` afterwards.
+`pnpm --filter backend db:reset` wipes the development database, rebuilds it from the migrations and re-seeds it. It deletes all development data (previews included). Prisma 7's `migrate reset` no longer seeds on its own, so the script runs `db seed` straight after.
 
 Full steps: [backend/documentation/SCHEMA_CHANGE.md](../backend/documentation/SCHEMA_CHANGE.md).
 

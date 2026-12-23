@@ -30,6 +30,7 @@ model Film {
   originalLanguage String
   overview         String
   posterPath       String   @unique
+  backdropPath     String?
   releaseDate      DateTime
   watchedCount     Int      @default(1)
   genres           String[]

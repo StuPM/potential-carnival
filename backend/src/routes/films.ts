@@ -60,6 +60,7 @@ const app = new Hono()
             originalLanguage: body.originalLanguage,
             overview: body.overview,
             posterPath: body.posterPath,
+            backdropPath: body.backdropPath ?? null,
             releaseDate: new Date(body.releaseDate),
             genres: tmdbGenreMap(body.genreIds),
           },

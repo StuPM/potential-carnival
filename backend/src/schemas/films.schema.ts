@@ -16,6 +16,7 @@ export const filmPostSchema = type({
   originalLanguage: "string",
   overview: "string",
   posterPath: "/([a-z0-9-]*.(?:jpg|png))/",
+  "backdropPath?": "string | null", // TMDB backdrop_path; some films don't have one
   releaseDate: "string.date",
   genreIds: "number[]",
 }).and(mediaHistorySchema);

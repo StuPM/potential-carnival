@@ -9,6 +9,8 @@ Media tracking site: a Vue frontend and a Hono + Prisma backend, managed as one 
 
 New to the repo, or wondering why something is set up the way it is? Read [How it all works](documentation/HOW_IT_WORKS.md).
 
+Follow-up work that's been deliberately left for later is listed in the [backlog](documentation/BACKLOG.md).
+
 ## Getting started
 
 Requires Node 24 (see `.nvmrc`) and pnpm (the version is pinned in `package.json`; `corepack enable` picks it up).

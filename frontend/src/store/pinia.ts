@@ -29,6 +29,18 @@ export const useMediaStore = defineStore("media", {
         return record.media.title.toLowerCase().includes(q) || record.media.originalTitle.toLowerCase().includes(q);
       });
     },
+    /**
+     * Ids of history entries that aren't the first time their title was finished.
+     * Needs every record loaded; see "firstViewing from the backend" in documentation/BACKLOG.md.
+     */
+    rewatchIds: (state) => {
+      const first = new Map<string, mediaRecord>();
+      for (const record of state.records) {
+        const current = first.get(record.mediaId);
+        if (!current || record.finished < current.finished) first.set(record.mediaId, record);
+      }
+      return new Set(state.records.filter((r) => first.get(r.mediaId) !== r).map((r) => r.id));
+    },
   },
   actions: {
     increments() {

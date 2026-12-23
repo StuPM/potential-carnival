@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "tsc --noEmit",
-    "dev": "tsx watch dev.ts",
+    "dev": "node --watch --import tsx dev.ts",
     "dev:typecheck": "tsc --noEmit --watch --preserveWatchOutput",
     "dev:test": "vitest",
     "typecheck": "tsc --noEmit",
@@ -18,7 +18,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
-    "db:reset": "prisma migrate reset",
+    "db:reset": "prisma migrate reset && prisma db seed",
     "postinstall": "prisma generate"
   },
   "dependencies": {

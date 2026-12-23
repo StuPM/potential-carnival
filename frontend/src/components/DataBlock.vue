@@ -35,32 +35,12 @@
             class="cursor-pointer text-left"
             @click="clickOnRecord(record)"
           >
-            <div
-              class="relative aspect-[2/3] overflow-hidden rounded-sm"
-              :class="{ 'poster-folded': rewatchIds.has(record.id) }"
-              :style="posterUrl(record) ? undefined : { backgroundColor: fallbackColour(record.media.title) }"
-            >
-              <img
-                v-if="posterUrl(record)"
-                :src="posterUrl(record)"
-                alt=""
-                loading="lazy"
-                class="size-full object-cover"
-              />
-              <!-- Folded corner marks a rewatch / reread -->
-              <span
-                v-if="rewatchIds.has(record.id)"
-                class="absolute right-0 top-0 size-3 bg-white/40 [clip-path:polygon(0_0,0_100%,100%_100%)]"
-              />
-              <div class="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent p-1.5 pt-6">
-                <p class="line-clamp-2 text-xs font-semibold text-white">{{ record.media.title }}</p>
-              </div>
-            </div>
+            <Poster :media="record.media" :folded="store.rewatchIds.has(record.id)" show-title />
 
             <div class="mt-1 flex items-center justify-between gap-1 text-[0.65rem] text-muted">
               <span :aria-label="`${record.rating / 2} out of 5`">{{ stars(record.rating) }}</span>
               <span class="flex gap-1">
-                <UIcon :name="typeIcons[record.media.type]" class="size-3" />
+                <UIcon :name="typeDisplay[record.media.type].icon" class="size-3" />
                 <UIcon v-if="record.review" name="i-lucide-align-left" class="size-3" />
               </span>
             </div>
@@ -69,87 +49,7 @@
       </section>
     </section>
 
-    <UModal
-      v-model:open="drawerOpen"
-      fullscreen
-      :close="{
-        color: 'primary',
-        variant: 'outline',
-        class: 'rounded-full',
-      }"
-      :ui="{
-        wrapper: 'flex-1 min-w-0 overflow-hidden',
-        close: 'static shrink-0',
-      }"
-    >
-      <template #title>
-        <Vue3Marquee :clone="true" :animate-on-overflow-only="true">
-          <span class="pr-12">{{ modalTitle }}</span>
-        </Vue3Marquee>
-      </template>
-
-      <template #body>
-        <div v-if="openRecord" class="flex flex-col">
-          <div class="flex">
-            <div class="flex flex-col relative w-1/2 aspect-[2/3] rounded-md overflow-hiddsen">
-              <!-- TODO Could turn into component v-if="openRecord.media.type == 'film'" -->
-              <img
-                class="w-full h-full object-cover"
-                :src="
-                  openRecord.media.posterPath
-                    ? 'https://image.tmdb.org/t/p/w342/' + openRecord.media.posterPath
-                    : '/poster-placeholder.svg'
-                "
-              />
-              <div>
-                <div>
-                  {{ format(parseISO(openRecord.finished), "dd/MM/yyyy") }}
-                </div>
-                <div>{{ openRecord.location }}</div>
-              </div>
-            </div>
-            <div class="right flex flex-col">
-              <div>
-                <p>Rating:</p>
-                <UInputRating v-model="modelReview" :step="0.5" readonly hoverable />
-              </div>
-              <div>
-                Released:
-                {{ format(parseISO(openRecord.finished), "dd/MM/yyyy") }}
-              </div>
-              <div>Length</div>
-              <div>
-                Genres
-                <!-- todo fix this -->
-                <template v-for="genre in openRecord.media.genres" :key="genre">
-                  <UBadge :label="genre.toUpperCase()" />
-                </template>
-              </div>
-              <!-- TODO Need to store this first -->
-              <!-- <div>Director</div> -->
-
-              <!-- TODO Need to get the information -->
-              <!-- <div>watch count</div> -->
-            </div>
-          </div>
-
-          <section>
-            <h3>Synopsis</h3>
-            <p>{{ openRecord.media.overview }}</p>
-          </section>
-
-          <!-- v-if="openRecord.review" -->
-          <section>
-            <h3 class="font-semibold">Review</h3>
-            <p>{{ openRecord.review }}</p>
-          </section>
-
-          <section>
-            <h3>History</h3>
-          </section>
-        </div>
-      </template>
-    </UModal>
+    <ItemDrawer v-model:record="openRecord" />
   </div>
 </template>
 <script setup lang="ts">
@@ -157,38 +57,17 @@ import { computed, onMounted, ref } from "vue";
 import type { mediaRecord } from "../utils/types";
 import { useMediaStore } from "../store/pinia";
 import { format, parseISO } from "date-fns";
+import { stars, typeDisplay } from "../utils/display";
+import Poster from "./Poster.vue";
+import ItemDrawer from "./ItemDrawer.vue";
 const store = useMediaStore();
 
+/** The entry open in the drawer; null when closed */
 const openRecord = ref<mediaRecord | null>(null);
 
-/**
- * Whether the drawer should open or not
- * GET - True if a record is selected, otherwise false
- * SET - Close the modal and clear openRecord
- */
-const drawerOpen = computed({
-  get: () => openRecord.value !== null,
-  set: (open) => {
-    if (!open) openRecord.value = null;
-  },
-});
-
-// Click on a record, save the record and open the modal
 const clickOnRecord = (record: mediaRecord) => {
-  console.log(record);
   openRecord.value = record;
 };
-
-const modalTitle = computed(() => {
-  if (openRecord.value?.media.title !== openRecord.value?.media.originalTitle) {
-    return openRecord.value?.media.title + " / " + openRecord.value?.media.originalTitle;
-  }
-  return openRecord.value?.media.title;
-});
-
-const modelReview = computed(() => {
-  return Number(openRecord.value?.rating) / 2;
-});
 
 type MonthGroup = { key: string; label: string; band: number; records: mediaRecord[] };
 
@@ -218,38 +97,6 @@ const years = computed(() => {
   return result;
 });
 
-/** Ids of history entries that aren't the first time this media was finished */
-const rewatchIds = computed(() => {
-  const first = new Map<string, mediaRecord>();
-  for (const record of store.records) {
-    const current = first.get(record.mediaId);
-    if (!current || record.finished < current.finished) first.set(record.mediaId, record);
-  }
-  return new Set(store.records.filter((r) => first.get(r.mediaId) !== r).map((r) => r.id));
-});
-
-// TODO manga covers need the MangaDex id: https://uploads.mangadex.org/covers/{id}/{file}.256.jpg
-const posterUrl = (record: mediaRecord) =>
-  record.media.type === "film" && record.media.posterPath
-    ? "https://image.tmdb.org/t/p/w342" + record.media.posterPath
-    : undefined;
-
-/** Muted colour picked from the title, so posterless tiles keep the same colour between visits */
-const fallbackColour = (title: string) => {
-  let hash = 0;
-  for (const char of title) hash = (hash * 31 + char.charCodeAt(0)) % 360;
-  return `hsl(${hash} 30% 32%)`;
-};
-
-/** 0-10 rating as stars, e.g. 7 → ★★★½ */
-const stars = (rating: number) => "★".repeat(Math.floor(rating / 2)) + (rating % 2 ? "½" : "");
-
-const typeIcons: Record<mediaRecord["media"]["type"], string> = {
-  film: "i-lucide-film",
-  manga: "i-lucide-book-open",
-  book: "i-lucide-book",
-};
-
 // Fetch the data for the supplied record
 // const fetchData = async () => {
 //   // Split on - but capture everything after as one group to counter multiple - filter off the empty string
@@ -267,11 +114,6 @@ onMounted(() => {
 </script>
 
 <style lang="css">
-/* Cut the top-right corner off; the light triangle inside it reads as the folded flap */
-.poster-folded {
-  clip-path: polygon(0 0, calc(100% - 0.75rem) 0, 100% 0.75rem, 100% 100%, 0 100%);
-}
-
 .test2 {
   width: 100%;
   /* display: grid; */
